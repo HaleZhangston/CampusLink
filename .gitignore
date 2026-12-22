@@ -1,0 +1,16 @@
+.deps/
+__pycache__/
+build/
+dist/
+*.spec
+*.log
+*.json
+.venv/
+release-monitor/
+release/
+*.zip
+*.tmp
+*.bak
+*.pyc
+.env*
+.ruff_cache/

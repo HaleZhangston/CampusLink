@@ -1,0 +1,3 @@
+# Preserve upstream license bytes and their checksums across Git checkouts.
+licenses/** -text
+*.ico binary

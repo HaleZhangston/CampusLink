@@ -1,0 +1,85 @@
+<style>
+#monitor{font-size:12px;font-variant-numeric:tabular-nums}
+#monitor .glass{padding:18px 20px;border-radius:20px;margin-bottom:14px;min-width:0}
+#monitor h2{font-size:14px;letter-spacing:-.3px}
+.mrow,.meter,.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mhead{margin:0 2px 16px}.mhead h1{font-size:26px;letter-spacing:-1px}
+#monitor small,.meter small{color:#718293;font-size:11px}
+.meter{width:100%;padding:13px 18px;margin:0 0 14px;border-radius:16px;color:#25405c;text-align:left;flex-wrap:wrap}
+.meter:hover,#interfaces button:hover{background:#ffffffb0}
+.meter b{font-size:14px;font-variant-numeric:tabular-nums}
+.down{color:#2166d0}.up{color:#078577}
+.speeds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 8px}
+.speeds strong{font-size:clamp(21px,2.5vw,32px);display:block;line-height:1.4;letter-spacing:-.7px}
+#monitor .chart{display:block;width:100%;height:138px;stroke:none;fill:none;overflow:visible}
+#monitor .chart path{vector-effect:non-scaling-stroke;stroke-width:2;stroke-linejoin:round}
+#monitor .scale{display:flex;justify-content:space-between;color:#738598;font-size:10px;margin:6px 0}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#monitor .mgrid .glass{margin:0 0 14px}
+#checks{list-style:none;padding:0;margin:10px 0}
+#checks li,#facts div,#extended div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid #6883a016}
+#facts{margin-top:10px}#facts dd,#extended dd{text-align:right;overflow-wrap:anywhere;max-width:68%;margin:0}
+#facts dt,#checks span{color:#62778c;flex-shrink:0}
+#checks b{font-weight:500;text-align:right}.warn{color:#ab591b}.muted{color:#738598}
+#assessment{line-height:1.7;font-size:11px;color:#50687e;overflow-wrap:anywhere}
+#interfaces{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#interfaces button{border-radius:11px;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;min-width:0;text-align:left}
+#interfaces button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#interfaces button b{white-space:nowrap;font-size:10px}
+#interfaces button[aria-pressed=true]{background:#e4f1ff;border:1px solid #a5c9ee;color:#245a98}
+#source{max-width:55%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+@media(max-width:930px){#monitor .glass{padding:14px}.mgrid{grid-template-columns:1fr}.side-bottom p,.version{display:none}.nav{gap:2px}.brand{padding-bottom:16px}}
+</style>
+<section id="monitor" class="page" hidden>
+<div class="mhead"><div><h1>网络监控</h1><small id="sampleTime">正在读取网卡…</small></div><button class="button primary" id="repairNow" onclick="connectNow()">自查与修复</button></div>
+<div class="glass">
+<div class="mrow"><h2 id="source">当前网卡</h2><button class="small-link" onclick="picked='';paint()">跟随当前网络 ↗</button></div>
+<div class="speeds"><div class="down">↓ 入站 · 下载<strong id="rx">—</strong><small id="rxTotal"></small></div><div class="up">↑ 出站 · 上传<strong id="tx">—</strong><small id="txTotal"></small></div></div>
+<div class="scale"><span id="ceiling"></span><span>最近 60 秒</span></div>
+<svg class="chart" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="最近一分钟入站和出站速率">
+<path d="M0 0H600M0 35H600M0 70H600M0 105H600M0 140H600" stroke="#839ab335" style="stroke-width:1;stroke-dasharray:4 4"/>
+<path id="rxLine" stroke="#2672ed"/><path id="txLine" stroke="#099c89"/></svg>
+<div class="scale"><span>60 秒前</span><span>30 秒前</span><span>现在</span></div>
+</div>
+<div class="qualityLayout glass"><div class="dial" id="dial"><div><strong id="score">—</strong>网络健康度</div></div><div style="min-width:0"><div class="pulsebox"><div class="mrow"><h2>网关质量</h2><button id="widgetBtn" onclick="send('widget')">显示网速悬浮窗</button></div>
+<div class="qvalues"><span>平均延迟<b id="delay">—</b></span><span>相邻抖动<b id="jitter">—</b></span><span>探测丢包率<b id="loss">—</b></span></div>
+<svg id="qualityPlot" viewBox="0 0 600 62" preserveAspectRatio="none"><path d="M0 55H600M0 30H600" stroke="#a1bdcd42"/><path id="delayLine" stroke="#236edd"/><path id="missLine" stroke="#d76249"/></svg>
+<div class="mrow explain"><span id="samples"></span><span>红线为未响应 · 可能限制 ping</span></div>
+<div class="trends"><span>抖动趋势<svg viewBox="0 0 180 30" preserveAspectRatio="none"><path id="jTrend"/></svg></span><span>滚动丢包率 · 最近 5 次<svg viewBox="0 0 180 30" preserveAspectRatio="none"><path id="lTrend"/></svg></span></div><div id="scoreWhy"></div></div>
+</div></div><div class="connection-strip glass" style="display:block;line-height:2"><div class="mrow"><b>故障分析与修复</b><small>链路 → 地址与解析 → 认证 → 复查</small></div><div id="guide"></div></div><div class="mgrid"><div class="glass"><h2>当前网络自查</h2><ul id="checks"></ul><p id="assessment"></p></div>
+<div class="glass"><h2>所选网卡详情</h2><dl id="facts"></dl><small>累计值来自系统计数器，网卡重置后可能归零。</small></div></div>
+<div class="glass"><div class="mrow"><h2>深度诊断</h2><button id="deepBtn" class="button" onclick="deepTest()">开始检测</button></div>
+<small>对当前网关连续探测 4 次，直连 www.microsoft.com 检查 TCP 和 TLS。单个站点失败不代表整个网络中断。</small>
+<dl id="extended"></dl></div>
+<div class="glass"><div class="mrow"><h2>网卡列表</h2><small>选择网卡查看独立流量</small></div><div id="interfaces"></div></div>
+</section>
+<style>
+.dial{--pct:0%;--ink:#148574;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--ink) var(--pct),#adc4cd44 0);box-shadow:0 12px 28px #1b686518;justify-self:center}
+.dial>div{background:linear-gradient(145deg,#fff,#e6f3f7);border-radius:50%;width:117px;height:117px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#526b80;font-size:11px}
+.dial strong{color:var(--ink);font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-2px}
+.qualityLayout{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:24px}@media(max-width:930px){.qualityLayout{grid-template-columns:1fr;justify-items:stretch}}.pulsebox{font-size:12px}
+.pulsebox h2{font-size:14px}
+.qvalues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0 6px}
+.qvalues span{color:#597288;font-size:11px}.qvalues b{display:block;font-size:20px;color:#1d3951;margin-top:4px;font-variant-numeric:tabular-nums}
+.trends{display:flex;gap:24px;margin:10px 0;color:#617487;font-size:10px}
+.trends span{flex:1;min-width:0}.trends svg{display:block;width:100%;height:28px;fill:none;stroke:#138675;stroke-width:1.6}.trends #lTrend{stroke:#c96e3d}
+#qualityPlot{display:block;width:100%;height:62px;stroke:none;fill:none}
+#qualityPlot path{vector-effect:non-scaling-stroke;stroke-width:2}
+#scoreWhy,#guide,.explain{font-size:11px;line-height:1.8;color:#556e82;overflow-wrap:anywhere}
+#guide{margin:9px 0 0}
+#ranking{font-size:12px}
+#ranking .glass{padding:20px;border-radius:20px;margin-bottom:14px}
+.rankrow{display:grid;grid-template-columns:minmax(0,1fr) 58px 100px 100px;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #778fa221;font-variant-numeric:tabular-nums}
+.rankrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankrow span:not(:first-child){text-align:right}
+.rankrow i{display:block;height:3px;border-radius:4px;background:#2776ea;margin-top:5px}
+#rankBody:empty:after{content:'开启后，每 2 秒更新一次。';display:block;padding:38px 0;text-align:center;color:#748599}
+#widgetBtn{color:#246cc0;font-size:11px}
+@media(max-height:710px){.sidebar .side-bottom p,.sidebar .version,.sidebar .nav-label{display:none}.sidebar .brand{padding:8px 10px 14px}.sidebar .nav button{padding:10px 12px}.sidebar .side-bottom{padding-top:8px}}
+</style>
+<section class="page" id="ranking" hidden>
+<div class="mhead"><h1>进程流量</h1><button class="button primary" id="rankBtn" onclick="rankToggle()">开启统计</button></div>
+<div class="glass"><div class="mrow"><b id="rankState">未开启</b><small>按收发总速率排序 · 前 12 名</small></div>
+<div class="rankrow muted"><span>进程</span><span>PID</span><span>↓ 入站</span><span>↑ 出站</span></div><div id="rankBody"></div></div>
+<p class="explain">开启时 Windows 会请求管理员授权。统计本机 TCP 和 UDP 事件，包含本地通信和虚拟网卡，数值可能与单张网卡不同。仅显示进程名称和计数，不保存通信内容。退出助手后自动停止。</p>
+</section>
