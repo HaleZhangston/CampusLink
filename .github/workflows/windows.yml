@@ -28,11 +28,12 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: |
-          if (!(Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
-            $compiler=Get-ChildItem 'C:\Program Files*\Inno Setup*\ISCC.exe' | Select-Object -Last 1
-            if (!$compiler) { throw 'Inno Setup compiler unavailable' }
-            $env:PATH += ';'+$compiler.DirectoryName
-          }
+          $url='https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          Invoke-WebRequest $url -OutFile build/inno.exe
+          if ((Get-FileHash build/inno.exe).Hash -ne '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0') { throw 'Unexpected compiler digest' }
+          $dir=Join-Path $PWD 'build\compiler'
+          $proc=Start-Process .\build\inno.exe -WindowStyle Hidden -ArgumentList "/CURRENTUSER /VERYSILENT /NORESTART /NOICONS /DIR=`"$dir`"" -Wait -PassThru
+          if ($proc.ExitCode -or !(Test-Path "$dir\ISCC.exe")) { throw 'Compiler installation failed' }
           .\release.ps1
       - uses: actions/upload-artifact@v4
         with:
