@@ -1,0 +1,44 @@
+name: Windows checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: x64
+      - name: Install locked dependencies
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -I -m pip install -r requirements-lock.txt
+          .\.venv\Scripts\python -I -m pip check
+      - name: Test against local fixtures
+        run: |
+          node --check monitor.js
+          .\.venv\Scripts\python verify.py
+      - name: Build and verify package
+        run: |
+          .\build.ps1
+          .\.venv\Scripts\python package_source.py
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          if (!(Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            $compiler=Get-ChildItem 'C:\Program Files*\Inno Setup*\ISCC.exe' | Select-Object -Last 1
+            if (!$compiler) { throw 'Inno Setup compiler unavailable' }
+            $env:PATH += ';'+$compiler.DirectoryName
+          }
+          .\release.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CampusLink-Windows
+          path: |
+            release/*-Setup.exe
+            release/*.sha256
+            release/CampusLink-source.zip
+          if-no-files-found: error
