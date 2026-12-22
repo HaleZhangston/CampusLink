@@ -10,11 +10,11 @@ Windows 桌面应用。Python 负责诊断、决策、认证、凭据保护、�
 
 安装程序用 [Inno Setup](https://jrsoftware.org/isinfo.php) 编译，遵循[工具许可](https://jrsoftware.org/files/is/license.txt)。Windows 系统密码保护和 .NET 加密组件由系统提供。测试版本尚未数字签名，下载后请先核对校验值。
 
-## 快速开始 · v0.9.9
+## 快速开始 · v0.9.10
 
 Windows x64 · Python 3.14 · [MIT](LICENSE) · [版本记录](CHANGELOG.md)
 
-运行 CampusLink-0.9.9-Setup.exe，按提示安装。升级前从托盘退出旧版。打开账号与设置，识别并核对校园登录地址，保存后从概览检查连接。需要验证码或多因素认证时请手动完成。不同学校页面可能需要额外适配。
+运行 CampusLink-0.9.10-Setup.exe，按提示安装。升级前从托盘退出旧版。打开账号与设置，识别并核对校园登录地址，保存后从概览检查连接。需要验证码或多因素认证时请手动完成。不同学校页面可能需要额外适配。
 
 | 页面 | 用途 |
 | --- | --- |

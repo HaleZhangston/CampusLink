@@ -100,6 +100,14 @@ class Profiles(unittest.TestCase):
             self.app.check(readonly=True)
             auth.assert_not_called()
 
+    def test_missing_startup_key(self):
+        with patch.object(e.winreg,'OpenKey',side_effect=FileNotFoundError),patch.object(e.winreg,'CreateKeyEx') as create,patch.object(e.winreg,'SetValueEx'),patch.object(e.winreg,'QueryValueEx',return_value=('x',1)):
+            self.assertFalse(e.startup())
+            self.assertFalse(e.startup(False))
+            create.assert_not_called()
+            self.assertTrue(e.startup(True))
+            create.assert_called_once()
+
     def test_startup_uses_mock_registry(self):
         with patch.object(e.winreg,'OpenKey'),patch.object(e.winreg,'SetValueEx') as write,patch.object(e.winreg,'QueryValueEx',return_value=('x',1)),patch.object(e.winreg,'DeleteValue') as delete:
             self.assertTrue(e.startup(True))

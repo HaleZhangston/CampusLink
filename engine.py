@@ -90,8 +90,14 @@ def authenticate(p):
         finally: browser.close()
 
 def startup(enable=None):
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Run',0,
-                        winreg.KEY_READ | (winreg.KEY_SET_VALUE if enable is not None else 0)) as key:
+    path=r'Software\Microsoft\Windows\CurrentVersion\Run'
+    try:
+        key=winreg.OpenKey(winreg.HKEY_CURRENT_USER,path,0,
+                           winreg.KEY_READ | (winreg.KEY_SET_VALUE if enable is not None else 0))
+    except FileNotFoundError:
+        if enable is not True: return False
+        key=winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,path,0,winreg.KEY_READ|winreg.KEY_SET_VALUE)
+    with key:
         if enable is True:
             command='"'+sys.executable+'"'+('' if getattr(sys,'frozen',False) else ' "'+str(ROOT/'main.py')+'"')
             winreg.SetValueEx(key,'CampusLinkPython',0,winreg.REG_SZ,command+' --silent')

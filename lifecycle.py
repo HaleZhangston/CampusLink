@@ -1,7 +1,7 @@
 from pathlib import Path
 import json, os, re, subprocess, sys, time, zipfile
 from datetime import datetime, timezone
-VERSION = '0.9.9'
+VERSION = '0.9.10'
 DATA = Path(os.environ['LOCALAPPDATA']) / 'CampusLinkPython'
 CHANNEL = DATA / 'updates.txt'
 GUIDE = DATA / 'welcome.done'
